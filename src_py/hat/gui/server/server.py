@@ -9,7 +9,8 @@ import aiohttp.web
 
 from hat import aio
 from hat import json
-from hat import juggler
+from hat.drivers import juggler
+from hat.drivers import net
 import hat.event.common
 import hat.event.eventer
 
@@ -37,7 +38,8 @@ async def create_server(host: str,
                         user_manager: hat.gui.server.user.UserManager,
                         adapter_manager: hat.gui.server.adapter.AdapterManager,
                         eventer_client: hat.event.eventer.Client,
-                        autoflush_delay: float = 0.2
+                        autoflush_delay: float = 0.2,
+                        max_parallel_requests: int = 1024
                         ) -> 'Server':
     """Create server"""
     server = Server()
@@ -84,14 +86,14 @@ async def create_server(host: str,
             '/view/{name}/{path:.*}',
             server._process_get_view)]
 
-    server._srv = await juggler.listen(host=host,
-                                       port=port,
-                                       request_cb=server._on_request,
-                                       ws_path=None,
-                                       index_path=None,
-                                       autoflush_delay=autoflush_delay,
-                                       parallel_requests=True,
-                                       additional_routes=additional_routes)
+    server._srv = await juggler.listen(
+        addr=net.TcpAddress(host, port),
+        request_cb=server._on_request,
+        ws_path=None,
+        index_path=None,
+        autoflush_delay=autoflush_delay,
+        max_parallel_requests=max_parallel_requests,
+        additional_routes=additional_routes)
 
     mlog.debug("web server listening on %s:%s", host, port)
     return server

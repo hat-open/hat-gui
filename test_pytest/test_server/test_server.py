@@ -7,6 +7,8 @@ import pytest
 from hat import aio
 from hat import json
 from hat import util
+from hat.drivers import juggler
+from hat.drivers import net
 import hat.event.common
 
 from hat.gui.common import User
@@ -195,6 +197,11 @@ def ws_addr(port):
 @pytest.fixture
 def http_addr(port):
     return f'http://127.0.0.1:{port}'
+
+
+@pytest.fixture
+def juggler_addr(port):
+    return net.TcpAddress('127.0.0.1', port)
 
 
 @pytest.fixture
@@ -628,7 +635,7 @@ async def test_get_ws(port, client_http, ws_addr):
     await eventer_client.async_close()
 
 
-async def test_juggler_connect(port, client_http, ws_addr):
+async def test_juggler_connect(port, client_http, juggler_addr):
     event_queue = aio.Queue()
     username = 'u1'
     session_id = 'abcxyz'
@@ -662,8 +669,8 @@ async def test_juggler_connect(port, client_http, ws_addr):
         autoflush_delay=0)
 
     with pytest.raises(Exception):
-        await hat.juggler.connect(ws_addr,
-                                  cookies={'SESSION_ID': session_id})
+        await juggler.connect(juggler_addr,
+                              cookies={'SESSION_ID': session_id})
 
     user_login = {'name': username,
                   'password': 'abcxyz'}
@@ -671,8 +678,8 @@ async def test_juggler_connect(port, client_http, ws_addr):
                                 data=json.encode(user_login)) as resp:
         assert resp.status == 200
 
-    client_juggler = await hat.juggler.connect(
-        ws_addr,
+    client_juggler = await juggler.connect(
+        juggler_addr,
         cookies={'SESSION_ID': session_id})
 
     event = await event_queue.get()
@@ -692,7 +699,7 @@ async def test_juggler_connect(port, client_http, ws_addr):
     await eventer_client.async_close()
 
 
-async def test_juggler_request_response(port, client_http, ws_addr):
+async def test_juggler_request_response(port, client_http, juggler_addr):
     event_queue = aio.Queue()
     username = 'u1'
     session_id = 'abcxyz'
@@ -740,8 +747,8 @@ async def test_juggler_request_response(port, client_http, ws_addr):
                                 data=json.encode(user_login)) as resp:
         assert resp.status == 200
 
-    client_juggler = await hat.juggler.connect(
-        ws_addr,
+    client_juggler = await juggler.connect(
+        juggler_addr,
         cookies={'SESSION_ID': session_id})
 
     await adapter_session_queue.get()
@@ -759,7 +766,7 @@ async def test_juggler_request_response(port, client_http, ws_addr):
     await eventer_client.async_close()
 
 
-async def test_juggler_state(port, client_http, ws_addr):
+async def test_juggler_state(port, client_http, juggler_addr):
     event_queue = aio.Queue()
     username = 'u1'
     session_id = 'abcxyz'
@@ -801,8 +808,8 @@ async def test_juggler_state(port, client_http, ws_addr):
                                 data=json.encode(user_login)) as resp:
         assert resp.status == 200
 
-    client_juggler = await hat.juggler.connect(
-        ws_addr,
+    client_juggler = await juggler.connect(
+        juggler_addr,
         cookies={'SESSION_ID': session_id})
     state_queue = aio.Queue()
     client_juggler.state.register_change_cb(state_queue.put_nowait)
@@ -822,7 +829,7 @@ async def test_juggler_state(port, client_http, ws_addr):
     await eventer_client.async_close()
 
 
-async def test_juggler_notify(port, client_http, ws_addr):
+async def test_juggler_notify(port, client_http, juggler_addr):
     event_queue = aio.Queue()
     username = 'u1'
     session_id = 'abcxyz'
@@ -869,8 +876,8 @@ async def test_juggler_notify(port, client_http, ws_addr):
     def on_notify(client, adapter_name, data):
         notify_queue.put_nowait((client, adapter_name, data))
 
-    client_juggler = await hat.juggler.connect(
-        ws_addr,
+    client_juggler = await juggler.connect(
+        juggler_addr,
         notify_cb=on_notify,
         cookies={'SESSION_ID': session_id})
 

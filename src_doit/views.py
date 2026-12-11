@@ -49,8 +49,6 @@ def task_views_login_static():
     view_dir = views_dir / 'login'
     return common.get_task_copy([(src_static_dir / 'login',
                                   view_dir),
-                                 (node_modules_dir / '@hat-open/juggler',
-                                  view_dir / 'script/@hat-open/juggler'),
                                  (node_modules_dir / '@hat-open/renderer',
                                   view_dir / 'script/@hat-open/renderer'),
                                  (node_modules_dir / '@hat-open/util',

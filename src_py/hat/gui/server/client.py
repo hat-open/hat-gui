@@ -5,7 +5,7 @@ import logging
 
 from hat import aio
 from hat import json
-from hat import juggler
+from hat.drivers import juggler
 
 from hat.gui import common
 import hat.gui.server.adapter
