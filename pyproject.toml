@@ -35,7 +35,7 @@ run = [
     "hat-util ~=0.6.25",
 ]
 build = [
-    "hat-doit ~=0.17.1",
+    "hat-doit ~=0.17.3",
     "hat-json ~=0.6.9",
 ]
 dev = [
@@ -47,7 +47,7 @@ dev = [
 ]
 
 [build-system]
-requires = ["hat-doit ~=0.17.1"]
+requires = ["hat-doit ~=0.17.3"]
 build-backend = "hat.doit.pep517"
 
 [tool.hat-doit]
